@@ -4,6 +4,9 @@ Python code to build **Shift** and **Bose** sonar sequences and to obtain a Bose
 sequence directly from a Shift sequence. It is a Python version of the MATLAB
 programs written for our undergraduate thesis, which are also included.
 
+**[Open the interactive page](https://lnegret.github.io/sonar-sequences/)**: move the
+dots, build your own sequence and watch Shift become Bose. Nothing to install.
+
 ## What is a sonar sequence?
 
 A sonar sequence is a list of integers s₁, …, sₙ in which, for each fixed
@@ -113,7 +116,7 @@ directly from `sonar_sequences`.
 
 ## Interactive page
 
-The folder `web/` has a page to move the dots, see the correlation in 3D and
+The folder `web/` has the [interactive page](https://lnegret.github.io/sonar-sequences/) to move the dots, see the correlation in 3D and
 watch a Shift sequence become a Bose sequence. It runs this package in the
 browser. To open it on your computer, run this in the project folder and visit
 <http://localhost:8000/web/>:
