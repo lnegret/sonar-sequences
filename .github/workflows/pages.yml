@@ -1,0 +1,47 @@
+# Runs the tests on every push to main and, if they pass, publishes the page.
+# The page is only published while the repository is public. It also needs
+# Settings > Pages > Source: GitHub Actions.
+name: Tests and page
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install ".[test]"
+      - run: pytest
+
+  publish:
+    needs: test
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency: pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Gather only the page and the package
+        run: |
+          mkdir -p _site/src/sonar_sequences
+          cp -r web _site/web
+          cp src/sonar_sequences/*.py _site/src/sonar_sequences/
+          echo '<!doctype html><meta charset="utf-8"><title>Sonar sequences</title><meta http-equiv="refresh" content="0; url=web/"><a href="web/">Sonar sequences</a>' > _site/index.html
+      - uses: actions/upload-pages-artifact@v5
+      - id: deployment
+        uses: actions/deploy-pages@v5

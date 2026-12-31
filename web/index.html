@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sonar sequences</title>
+<meta name="description" content="Slide the dots, build Shift and Bose sonar sequences, and see how one becomes the other.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><circle cx='2' cy='5' r='1.4' fill='%2312303f'/><circle cx='5.6' cy='2.4' r='1.4' fill='%23b0126f'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Sonar sequences</h1>
+  <p class="intro">A sonar sequence is a pattern of dots with a special property: when you move a copy of it, the copy never meets the original in more than one dot.</p>
+  <p class="byline">An interactive companion to the undergraduate thesis in mathematics of Luis Jehiel Negret Trujillo and Juan Sebastián Valero Bedoya, awarded the highest distinction of the Universidad del Tolima, Colombia. <a href="https://github.com/lnegret/sonar-sequences">See the code</a></p>
+</header>
+
+<main>
+  <div id="explore">
+    <div class="readout">
+      <p id="readout" aria-live="polite"></p>
+      <button type="button" id="center">Put the copy back</button>
+    </div>
+
+    <div id="task" hidden>
+      <p id="challenge"></p>
+      <p id="answer" role="status"></p>
+      <button type="button" class="small" id="remove">Remove last</button>
+      <button type="button" class="small" id="restart">Start again</button>
+    </div>
+
+    <div class="views">
+      <section aria-labelledby="board-title">
+        <div class="heading"><h2 id="board-title">Drag the circles</h2></div>
+        <svg id="board" tabindex="0" role="application" aria-label="Grid of dots. Use the arrow keys to move the copy." aria-describedby="readout"></svg>
+        <ul class="legend">
+          <li><span class="dot original"></span>Original</li>
+          <li><span class="dot copy"></span>Copy<span class="keys">: the arrow keys work too</span></li>
+        </ul>
+      </section>
+      <section aria-labelledby="map-title">
+        <div class="heading">
+          <h2 id="map-title">Every possible move</h2>
+          <fieldset class="kinds small">
+            <legend class="hidden">View</legend>
+            <div>
+              <label><input type="radio" name="view" value="solid" autocomplete="off" checked><span>3D</span></label>
+              <label><input type="radio" name="view" value="flat" autocomplete="off"><span>Map</span></label>
+            </div>
+          </fieldset>
+        </div>
+        <div id="map-box"><canvas id="map" role="img" aria-describedby="readout"></canvas></div>
+        <ul class="legend" id="map-legend"></ul>
+        <div class="turn" id="turn">
+          <button type="button" class="small" id="turn-left">Turn left</button>
+          <button type="button" class="small" id="turn-right">Turn right</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="result" aria-live="polite">
+      <p id="verdict"></p>
+      <p id="reason"></p>
+      <p id="sequence"></p>
+    </div>
+  </div>
+
+  <section aria-labelledby="try-title">
+    <h2 id="try-title">Try another sequence</h2>
+    <form id="controls" autocomplete="off">
+      <fieldset class="kinds">
+        <legend>Sequence</legend>
+        <div>
+          <label><input type="radio" name="kind" value="shift" checked><span>Shift</span></label>
+          <label><input type="radio" name="kind" value="bose"><span>Bose</span></label>
+          <label><input type="radio" name="kind" value="custom"><span>Your own</span></label>
+        </div>
+      </fieldset>
+
+      <div class="fields" id="field-options">
+        <label><span>Length <i>q</i></span> <select id="q"></select></label>
+        <details>
+          <summary>More options (<i>m</i> and <i>w</i>)</summary>
+          <div class="fields">
+            <label><span>Exponent <i>m</i></span> <select id="m"></select></label>
+            <label id="w-label"><span>Exponent <i>w</i></span> <select id="w"></select></label>
+          </div>
+          <p class="hint">They choose the starting elements of the calculation. The sequence can change, but it is always sonar.</p>
+        </details>
+        <p class="hint">These are two known constructions. They work for every length <i>q</i> that is a power of a prime number, such as 7, 8 = 2³ or 9 = 3².</p>
+      </div>
+
+      <div class="fields" id="custom-options" hidden>
+        <fieldset class="kinds">
+          <legend>Challenge</legend>
+          <div>
+            <label><input type="radio" name="challenge" value="fix" checked><span>Repair it</span></label>
+            <label><input type="radio" name="challenge" value="long"><span>Make it long</span></label>
+            <label><input type="radio" name="challenge" value="free"><span>Free</span></label>
+          </div>
+        </fieldset>
+        <label class="wide"><span>Click the grid to change a value or, in the dashed column, to add one. You can also write here and press Check:</span>
+          <input id="custom" type="text" value="1 1 3 2 4 1" aria-describedby="message"></label>
+        <button type="submit">Check</button>
+      </div>
+      <p id="message" role="status"></p>
+    </form>
+  </section>
+
+  <section id="ideas" aria-labelledby="ideas-title">
+    <h2 id="ideas-title">What to look for</h2>
+    <div>
+      <section>
+        <h3>One big match</h3>
+        <p>Press “Put the copy back” and all the dots meet. Now move the copy: in a sonar sequence, at most one dot meets. That is why the 3D view has one tall tower and many low blocks.</p>
+      </section>
+      <section>
+        <h3>Why “sonar”?</h3>
+        <p>Columns are time, rows are frequency. An echo comes back later and can have another frequency, like a moved copy. Few false matches make the true one easier to recognize. This is a simplified model.</p>
+      </section>
+      <section>
+        <h3>Why differences matter</h3>
+        <p>Each number of the list is a dot: its place gives the column, its value gives the row. Two steps of the same width and the same height make a parallelogram. Move the copy by that step, and two dots meet. You can see it in “Your own”.</p>
+      </section>
+    </div>
+  </section>
+
+  <section id="stb" aria-labelledby="stb-title" hidden>
+    <div>
+      <h2 id="stb-title">From Shift to Bose</h2>
+      <p>The thesis proves that one becomes the other: multiply every value of the Shift sequence <i>S</i> by λ, add μ, and keep the remainder after dividing by <i>q</i>&nbsp;−&nbsp;1 (writing <i>q</i>&nbsp;−&nbsp;1 instead of 0). It also gives formulas for λ and μ. This is its main result.</p>
+      <p id="stb-formula"></p>
+      <p id="stb-example"></p>
+      <div class="steps" id="stb-steps">
+        <button type="button" class="main">Play the transformation</button>
+        <button type="button">Shift: S</button>
+        <button type="button">Multiply</button>
+        <button type="button">Add</button>
+      </div>
+      <p id="stb-values"></p>
+      <p id="stb-note" aria-live="polite"></p>
+      <details>
+        <summary>Curious?</summary>
+        <p>Not every multiplier works. Multiply the Shift sequence 9 8 3 10 8 9 9 2 6 2 4 by 2, modulo 10, and you get 8 6 6 10 6 8 8 4 2 4 8, which is not sonar: check it in “Your own”. When the multiplier shares no factor with <i>q</i>&nbsp;−&nbsp;1, the property is kept.</p>
+      </details>
+    </div>
+    <div>
+      <svg id="stb-board" role="img" aria-label="Dots of the sequence at the current step" aria-describedby="stb-values"></svg>
+      <ul class="legend">
+        <li><span class="dot original"></span>Current step</li>
+        <li><span class="dot copy"></span>Bose sequence</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="why" aria-labelledby="why-title">
+    <h2 id="why-title">Why does it work?</h2>
+    <p>Shift and Bose are built in different ways, but the thesis gives a second way to calculate Bose that starts like Shift. Here is a small example with <i>q</i> = 5.</p>
+    <div class="cards">
+      <section>
+        <h3>Shift</h3>
+        <p>Take powers of one number, calculate a simple sum for each, called the trace, and write down its logarithm.</p>
+        <p class="numbers">Shift = 3, 1, 1, 2, 1</p>
+      </section>
+      <section>
+        <h3>Bose</h3>
+        <p>Choose a special set of whole numbers, order them by their remainder, and keep the whole part of a division.</p>
+        <p class="numbers">Bose = 4, 2, 2, 1, 2</p>
+      </section>
+      <section>
+        <h3>Bose II, from the thesis</h3>
+        <p>Divide the first trace by each trace, and write down the logarithms. Same result, different route.</p>
+        <p class="numbers">Bose II = 4, 2, 2, 1, 2</p>
+      </section>
+    </div>
+    <p>Shift and Bose II use the same traces, and a logarithm turns a division into a subtraction. That is why multiplying and adding is enough to go from one to the other.</p>
+    <details>
+      <summary>See the calculation for <i>q</i> = 5</summary>
+      <p>We use numbers <i>a</i> + <i>b</i>√2. For <i>a</i> and <i>b</i>, keep only the remainder after dividing by 5. Start with θ = 2 + √2: its powers give all 24 nonzero numbers of this kind. The <b>trace</b> adds a number to its mirror: (<i>a</i> + <i>b</i>√2) + (<i>a</i> − <i>b</i>√2) = 2<i>a</i>. The √2 disappears.</p>
+      <p><b>Shift and Bose II.</b> Take five powers of θ in a row. The logarithm here is the exponent when we write a number as a power of 2, modulo 5: for example, 3 = 2³ because 8 leaves remainder 3.</p>
+      <table>
+        <tr><th scope="row">Power</th><td>θ<sup>−2</sup></td><td>θ<sup>−1</sup></td><td>1</td><td>θ</td><td>θ<sup>2</sup></td></tr>
+        <tr><th scope="row">Trace</th><td>3</td><td>2</td><td>2</td><td>4</td><td>2</td></tr>
+        <tr class="result-row"><th scope="row">Logarithm: Shift</th><td>3</td><td>1</td><td>1</td><td>2</td><td>1</td></tr>
+        <tr><th scope="row">3 ÷ trace</th><td>1</td><td>4</td><td>4</td><td>2</td><td>4</td></tr>
+        <tr class="result-row"><th scope="row">Logarithm: Bose II</th><td>4</td><td>2</td><td>2</td><td>1</td><td>2</td></tr>
+      </table>
+      <p>Dividing subtracts the exponents, so here Bose is 3 − Shift, modulo 4. Because −1 and 3 are the same modulo 4, this is 3·Shift + 3: λ = 3 and μ = 3.</p>
+      <p><b>Bose.</b> Find the powers of θ with the same √2 part as θ. Their exponents are 1, 10, 14, 15, 17. Order them by the remainder after dividing by 6: 1, 14, 15, 10, 17. Keep the whole part of each division by 6: 0, 2, 2, 1, 2. Write 4 instead of 0.</p>
+      <p><b>In general.</b> Other lengths use other number systems, called finite fields. The one with <i>q</i>² elements has a fixed element α whose powers give all the nonzero ones; <i>m</i> selects θ = α<sup><i>m</i></sup> and <i>w</i> selects β = α<sup><i>w</i></sup>. The mirror of <i>x</i> is <i>x<sup>q</sup></i>, so Tr(<i>x</i>) = <i>x<sup>q</sup></i> + <i>x</i>.</p>
+      <ul>
+        <li><b>Shift:</b> <i>s<sub>i</sub></i> = log<sub>β</sub> Tr(θ<sup><i>i</i></sup>)</li>
+        <li><b>Bose:</b> the numbers <i>k</i> for which θ<sup><i>k</i></sup> − θ is in the field with <i>q</i> elements, ordered by their remainder modulo <i>q</i>&nbsp;+&nbsp;1; the sequence is their quotients by <i>q</i>&nbsp;+&nbsp;1</li>
+        <li><b>Bose II:</b> <i>b<sub>i</sub></i> = log<sub><i>g</i></sub> (Tr(θ<sup><i>e</i></sup>) ÷ Tr(θ<sup><i>i</i></sup>)), where <i>g</i> = θ<sup><i>q</i>+1</sup> and <i>e</i> is the first value of <i>i</i></li>
+      </ul>
+      <p>The position <i>i</i> goes from 1 to <i>q</i> when <i>q</i> is even, and from −(<i>q</i>&nbsp;−&nbsp;1)/2 to (<i>q</i>&nbsp;−&nbsp;1)/2 when it is odd.</p>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <p>The calculations use the <a href="https://github.com/lnegret/sonar-sequences">Python package</a> of the project, running in your browser.</p>
+  <p id="status" role="status">Loading Python…</p>
+</footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
