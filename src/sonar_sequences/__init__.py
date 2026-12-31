@@ -1,6 +1,6 @@
 """Shift and Bose sonar sequences, and how to obtain one from the other."""
 
-from .constructions import alpha_exponents, beta_exponents, bose, shift
+from .constructions import alpha_exponents, beta_exponents, bose, bose_from_trace, shift
 from .properties import (
     correlation,
     difference_set,
@@ -14,6 +14,7 @@ __all__ = [
     "alpha_exponents",
     "beta_exponents",
     "bose",
+    "bose_from_trace",
     "correlation",
     "difference_set",
     "difference_triangle",

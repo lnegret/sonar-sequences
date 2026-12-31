@@ -4,9 +4,6 @@ Python code to build **Shift** and **Bose** sonar sequences and to obtain a Bose
 sequence directly from a Shift sequence. It is a Python version of the MATLAB
 programs written for our undergraduate thesis, which are also included.
 
-Shift and Bose are two known algebraic constructions of sonar sequences, based
-on finite fields.
-
 ## What is a sonar sequence?
 
 A sonar sequence is a list of integers s₁, …, sₙ in which, for each fixed
@@ -24,10 +21,25 @@ in sonar and radar, where a signal is compared with its echo.
 each vertical (u) and horizontal (v) move. The peak, 7, is the position without
 movement; everywhere else there is at most 1.*
 
+## The three constructions
+
+Let q = pʳ, with p prime, θ a primitive element of GF(q²), β one of GF(q), and
+Tr(x) = x^q + x, the trace. Each construction gives q integers, sonar modulo
+q − 1.
+
+| Construction | Idea | Function |
+|---|---|---|
+| Shift | logarithms, in base β, of the traces Tr(θⁱ) | `shift` |
+| Bose | quotients by q + 1 of a Sidon set, ordered by remainder | `bose` |
+| Bose II | logarithms, in base θ^(q+1), of a fixed trace divided by Tr(θⁱ) | `bose_from_trace` |
+
+Shift and Bose were already known. Bose II is from this thesis: it gives the same
+sequence as Bose, but uses the same traces as Shift. That is why one can be
+turned into the other.
+
 ## The main result
 
-Let q = pʳ, with p prime. Shift and Bose sequences have length q and are sonar
-modulo q − 1. The thesis shows that, when both use the same primitive element of
+The thesis shows that, when both use the same primitive element of
 GF(q²), a Bose sequence B can be obtained from a Shift sequence S:
 
 **B ≡ λS + μ (mod q − 1)**
@@ -90,7 +102,7 @@ coincidence applies only to a sequence and its own copy.
 | Function | Purpose |
 |---|---|
 | `alpha_exponents`, `beta_exponents` | Exponents of the primitive elements |
-| `shift`, `bose` | Build the sequences |
+| `shift`, `bose`, `bose_from_trace` | Build the sequences |
 | `stb_parameters`, `shift_to_bose` | Obtain Bose from Shift |
 | `is_sonar` | Check the sonar property |
 | `difference_triangle`, `difference_set`, `sum_set` | Study differences and sums |
@@ -99,6 +111,44 @@ coincidence applies only to a sequence and its own copy.
 `plot_correlation` is in `sonar_sequences.plotting`; the others can be imported
 directly from `sonar_sequences`.
 
+## Interactive page
+
+The folder `web/` has a page to move the dots, see the correlation in 3D and
+watch a Shift sequence become a Bose sequence. It runs this package in the
+browser. To open it on your computer, run this in the project folder and visit
+<http://localhost:8000/web/>:
+
+```bash
+python -m http.server 8000 --bind 127.0.0.1
+```
+
+## Where things are
+
+| What | Where |
+|---|---|
+| `src/sonar_sequences/field.py` | finite fields |
+| `src/sonar_sequences/constructions.py` | Shift, Bose, Bose II and their valid exponents |
+| `src/sonar_sequences/stb.py` | from Shift to Bose: λ and μ |
+| `src/sonar_sequences/properties.py` | sonar property, differences, sums and correlation |
+| `src/sonar_sequences/plotting.py` | the correlation plot |
+| `web/` | the page; `api.py` connects it with the package |
+| `matlab/` | the original programs of the thesis |
+| `tests/` | the expected behaviour, numbered by file |
+
+The original programs correspond to these functions. `shift.m` and `bose.m` need
+the Communications Toolbox.
+
+| MATLAB | Python |
+|---|---|
+| `alpha.m`, `beta.m` | `alpha_exponents`, `beta_exponents` |
+| `shift.m`, `bose.m` | `shift`, `bose` |
+| `correlacion.m` | `correlation`, `plot_correlation` |
+| `resta.m`, `suma.m` | `difference_set`, `sum_set` (without the plot) |
+| `triangulo.m` | `difference_triangle` |
+| `graphss.m` | `is_sonar`; the page draws the dots and the parallelogram |
+
+Bose II has no program in `matlab/`; it was written in Python from the thesis.
+
 ## Tests and limitations
 
 ```bash
@@ -106,12 +156,13 @@ pip install -e ".[test]"
 pytest
 ```
 
-The tests include numerical examples printed in the thesis. The Python results
-have not been compared with a direct run of the MATLAB programs. Calculations
-are practical up to a sequence length of about 500, and plots up to about 100.
+The tests are numbered by file: 1xx field, 2xx constructions, 3xx Shift to Bose,
+4xx properties, 5xx plots, 6xx web page and 7xx numerical examples printed in the
+thesis.
 
-The original programs are in `matlab/`. Of these, `shift.m` and `bose.m` need the
-Communications Toolbox.
+The Python results have not been compared with a direct run of the MATLAB
+programs. Calculations are practical up to a sequence length of about 500, and
+plots up to about 100.
 
 ## Authors and thesis
 

@@ -4,7 +4,7 @@ Notation, as in the thesis: q = p^r, alpha is the primitive element of GF(q^2)
 given by the default polynomial, theta = alpha^m is any primitive element of
 GF(q^2), and beta = alpha^w is any primitive element of GF(q).
 
-Both constructions return q integers between 1 and q - 1.
+All constructions return q integers between 1 and q - 1.
 """
 
 from math import gcd
@@ -62,6 +62,19 @@ def beta_exponents(p, r):
     return exponents[np.gcd(exponents, q - 1) == 1] * (q + 1)
 
 
+def trace_log(field, q, exponents):
+    """log_g(x^q + x), the logarithm of the trace of x = alpha^exponents.
+
+    The trace is in GF(q), where g = alpha^(q+1) is a primitive element.
+    """
+    return field.log(field.power(exponents * q) + field.power(exponents)) // (q + 1)
+
+
+def positions(p, q):
+    """The indices i of the terms: 1, ..., q if p = 2, or -(q-1)/2, ..., (q-1)/2 if p is odd."""
+    return np.arange(1, q + 1) if p == 2 else np.arange(q) - (q - 1) // 2
+
+
 def shift(p, r, m, w):
     """Shift sonar sequence: s_i = log_beta(theta^(iq) + theta^i).
 
@@ -75,11 +88,9 @@ def shift(p, r, m, w):
     m = check_alpha_exponent(m, q)
     w = check_beta_exponent(w, q)
     field = get_field(p, 2 * r)
-    i = np.arange(1, q + 1) if p == 2 else np.arange(q) - (q - 1) // 2
-    # The trace is in GF(q), so its logarithm is a multiple of q + 1.
-    trace_log = field.log(field.power(m * i * q) + field.power(m * i)) // (q + 1)
+    traces = trace_log(field, q, m * positions(p, q))
     # Change of base, from alpha^(q+1) to beta.
-    return to_residues(trace_log * pow(w // (q + 1), -1, q - 1), q - 1)
+    return to_residues(traces * pow(w // (q + 1), -1, q - 1), q - 1)
 
 
 def bose(p, r, m):
@@ -99,3 +110,19 @@ def bose(p, r, m):
     sidon = i[(log == field.LOG_ZERO) | (log % (q + 1) == 0)]
     sidon = sidon[np.argsort(sidon % (q + 1))]
     return to_residues(sidon // (q + 1), q - 1)
+
+
+def bose_from_trace(p, r, m):
+    """Bose II in the thesis: the Bose sequence, calculated with the trace.
+
+        b_i = log_g(Tr(theta^e) / Tr(theta^i)),  Tr(x) = x^q + x,  g = theta^(q+1)
+
+    Here i takes the same values as in shift, and e is the first of them. The
+    result is the same as bose(p, r, m). Because it uses the same traces as the
+    Shift sequence, it shows why one can be obtained from the other; see stb.py.
+    """
+    q = field_size(p, r)
+    m = check_alpha_exponent(m, q)
+    traces = trace_log(get_field(p, 2 * r), q, m * positions(p, q))
+    # Change of base, from alpha^(q+1) to theta^(q+1).
+    return to_residues((traces[0] - traces) * pow(m, -1, q - 1), q - 1)

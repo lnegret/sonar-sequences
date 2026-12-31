@@ -2,7 +2,7 @@
 
 import pytest
 
-from sonar_sequences import bose, shift, shift_to_bose, stb_parameters
+from sonar_sequences import bose, bose_from_trace, shift, shift_to_bose, stb_parameters
 
 SHIFT = {
     (3, 3, 31, 84): [4, 23, 5, 12, 26, 10, 5, 9, 8, 25, 26, 3, 26, 13, 19, 15, 5, 23,
@@ -31,16 +31,22 @@ STB = {
 
 
 @pytest.mark.parametrize("args", SHIFT)
-def test_shift(args):
+def test_701_shift(args):
     assert shift(*args).tolist() == SHIFT[args]
 
 
 @pytest.mark.parametrize("args", BOSE)
-def test_bose(args):
+def test_702_bose(args):
     assert bose(*args).tolist() == BOSE[args]
 
 
 @pytest.mark.parametrize("args", STB)
-def test_stb(args):
+def test_703_stb(args):
     assert stb_parameters(*args) == STB[args]
     assert shift_to_bose(SHIFT[args], *STB[args]).tolist() == BOSE[args[:3]]
+
+
+def test_704_bose_from_the_trace():
+    """Bose II for p = 11 and theta = alpha; the thesis obtains the same with both methods."""
+    expected = [10, 5, 8, 7, 9, 10, 8, 5, 5, 1, 5]
+    assert bose_from_trace(11, 1, 1).tolist() == bose(11, 1, 1).tolist() == expected

@@ -1,3 +1,5 @@
+"""What the plots draw."""
+
 import pytest
 
 matplotlib = pytest.importorskip("matplotlib")
@@ -14,14 +16,14 @@ def close_figures():
     plt.close("all")
 
 
-def test_plot_correlation():
+def test_501_axes_are_named_as_in_the_thesis():
     ax = plot_correlation([2, 1, 1], [1, 1, 2])
     assert (ax.get_xlabel(), ax.get_ylabel()) == ("v", "u")
     assert ax.get_zlim()[1] >= 2
     ax.figure.canvas.draw()
 
 
-def test_bars_match_the_thesis_example(monkeypatch):
+def test_502_bars_match_the_thesis_example(monkeypatch):
     ax = plt.figure().add_subplot(projection="3d")
     calls = []
     monkeypatch.setattr(ax, "bar3d", lambda *args, **kwargs: calls.append(args))
@@ -38,7 +40,7 @@ def test_bars_match_the_thesis_example(monkeypatch):
     assert ax.yaxis_inverted()
 
 
-def test_autocorrelation_uses_the_given_axes():
+def test_503_autocorrelation_uses_the_given_axes():
     ax = plt.figure().add_subplot(projection="3d")
     assert plot_correlation([1, 2, 4], ax=ax) is ax
     assert ax.get_zlim()[1] >= 3
