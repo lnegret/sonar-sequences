@@ -175,6 +175,11 @@ Advisors: Héctor Andrés Granada Díaz and Nidia Yadira Caicedo Bravo.
 
 The Python version was written with the help of Claude, an AI assistant.
 
+## License
+
+The code, including the original MATLAB programs, is available under the
+[MIT license](LICENSE).
+
 ## References
 
 - O. Moreno, R. A. Games and H. Taylor (1993). Sonar sequences from Costas arrays

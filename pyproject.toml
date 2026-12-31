@@ -1,11 +1,12 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "sonar-sequences"
 version = "0.1.0"
 description = "Shift and Bose sonar sequences, and how to obtain one from the other"
+license = "MIT"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.24"]
 
