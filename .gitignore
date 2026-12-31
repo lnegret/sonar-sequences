@@ -1,0 +1,15 @@
+# Local notes
+CLAUDE.md
+
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+
+# Earlier MATLAB versions (not included)
+legacy-matlab/
+
+# Thesis files (not included)
+docs/Trabajo_de_grado.*

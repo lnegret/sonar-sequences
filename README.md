@@ -1,0 +1,133 @@
+# Sonar sequences: from Shift to Bose
+
+Python code to build **Shift** and **Bose** sonar sequences and to obtain a Bose
+sequence directly from a Shift sequence. It is a Python version of the MATLAB
+programs written for our undergraduate thesis, which are also included.
+
+Shift and Bose are two known algebraic constructions of sonar sequences, based
+on finite fields.
+
+## What is a sonar sequence?
+
+A sonar sequence is a list of integers s₁, …, sₙ in which, for each fixed
+distance h ≥ 1, the differences sᵢ₊ₕ − sᵢ are all distinct. Differences for
+different values of h may be equal. If, for each h, the differences are also
+distinct modulo M, the sequence is *sonar modulo M*.
+
+If we draw the sequence as points on a grid and move a copy of it to a different
+position, the copy and the original coincide in at most one point. This is useful
+in sonar and radar, where a signal is compared with its echo.
+
+![Autocorrelation of a Bose sequence](docs/images/autocorrelation.png)
+
+*Autocorrelation of `bose(7, 1, 37)`: the number of coinciding points (Ψ) for
+each vertical (u) and horizontal (v) move. The peak, 7, is the position without
+movement; everywhere else there is at most 1.*
+
+## The main result
+
+Let q = pʳ, with p prime. Shift and Bose sequences have length q and are sonar
+modulo q − 1. The thesis shows that, when both use the same primitive element of
+GF(q²), a Bose sequence B can be obtained from a Shift sequence S:
+
+**B ≡ λS + μ (mod q − 1)**
+
+It also gives explicit formulas for λ and μ, implemented in `stb_parameters`.
+
+## Installation
+
+Python 3.10 or later is required.
+
+```bash
+git clone https://github.com/lnegret/sonar-sequences.git
+cd sonar-sequences
+pip install ".[plot]"
+```
+
+Use `pip install .` if you do not need plots.
+
+## Example
+
+```python
+from sonar_sequences import bose, is_sonar, shift, shift_to_bose, stb_parameters
+
+p, r = 11, 1     # q = 11
+m, w = 107, 84   # exponents of the primitive elements (see below)
+
+S = shift(p, r, m, w)                  # [9 8 3 10 8 9 9 2 6 2 4]
+lam, mu = stb_parameters(p, r, m, w)   # (9, 9)
+
+shift_to_bose(S, lam, mu)              # [10 1 6 9 1 10 10 7 3 7 5]
+bose(p, r, m)                          # the same sequence
+
+is_sonar(S, modulus=10)                # True
+```
+
+A *primitive element* is one whose powers give all the nonzero elements of a
+field. The program chooses a fixed primitive element α of GF(q²). Then:
+
+- `m` selects αᵐ, a primitive element of GF(q²). `alpha_exponents(p, r)` lists the
+  valid values.
+- `w` selects αʷ, a primitive element of GF(q). `beta_exponents(p, r)` lists the
+  valid values. For example, `beta_exponents(7, 1)` gives `[8 40]`.
+
+To draw a correlation surface:
+
+```python
+import matplotlib.pyplot as plt
+from sonar_sequences import bose
+from sonar_sequences.plotting import plot_correlation
+
+plot_correlation(bose(7, 1, 37))
+plt.show()
+```
+
+Use `plot_correlation(a, b)` to compare two sequences. The limit of one
+coincidence applies only to a sequence and its own copy.
+
+## Functions
+
+| Function | Purpose |
+|---|---|
+| `alpha_exponents`, `beta_exponents` | Exponents of the primitive elements |
+| `shift`, `bose` | Build the sequences |
+| `stb_parameters`, `shift_to_bose` | Obtain Bose from Shift |
+| `is_sonar` | Check the sonar property |
+| `difference_triangle`, `difference_set`, `sum_set` | Study differences and sums |
+| `correlation`, `plot_correlation` | Calculate and draw the correlation |
+
+`plot_correlation` is in `sonar_sequences.plotting`; the others can be imported
+directly from `sonar_sequences`.
+
+## Tests and limitations
+
+```bash
+pip install -e ".[test]"
+pytest
+```
+
+The tests include numerical examples printed in the thesis. The Python results
+have not been compared with a direct run of the MATLAB programs. Calculations
+are practical up to a sequence length of about 500, and plots up to about 100.
+
+The original programs are in `matlab/`. Of these, `shift.m` and `bose.m` need the
+Communications Toolbox.
+
+## Authors and thesis
+
+Luis Jehiel Negret Trujillo and Juan Sebastián Valero Bedoya.
+*Otra forma de construir la secuencia sonar tipo Bose a partir de la secuencia
+sonar tipo Shift*. Undergraduate thesis, Universidad del Tolima, Colombia, 2020.
+Awarded the *laureada* distinction, the highest for a thesis at the university.
+
+Advisors: Héctor Andrés Granada Díaz and Nidia Yadira Caicedo Bravo.
+
+The Python version was written with the help of Claude, an AI assistant.
+
+## References
+
+- O. Moreno, R. A. Games and H. Taylor (1993). Sonar sequences from Costas arrays
+  and the best known sonar sequences with up to 100 symbols. *IEEE Transactions
+  on Information Theory*, 39(6), 1985–1987.
+- D. F. Ruiz, C. A. Trujillo and Y. Caicedo (2014). New constructions of sonar
+  sequences. *IJBAS-IJENS*, 14(1), 12–16.
